@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Inventory Editor - Prototype</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <h1>Visual Inventory Editor</h1>
+        <p>Prototype for testing YAML inventory parsing and visualization</p>
+    </header>
+    
+    <main>
+        <div class="container">
+            <div class="sidebar">
+                <div class="sidebar-header">
+                    <h2>Inventory Structure</h2>
+                    <div class="import-section">
+                        <input type="file" id="inventory-file" style="display: none;">
+                        <button id="import-btn">Import Inventory</button>
+                        <button id="load-example-btn">Load Example</button>
+                    </div>
+                </div>
+                <div id="inventory-tree">
+                    <p>Loading inventory structure...</p>
+                </div>
+            </div>
+            
+            <div class="content">
+                <h2>Details</h2>
+                <div id="details">
+                    <p>Select an item from the tree to view details</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <p>Visual Inventory Editor Prototype</p>
+    </footer>
+    
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+.git
+.idea/
+.vscode/settings.json
+.vscode/*.log
+*.code-workspace
+.DS_Store
+terraform/secret*
+terraform/.terraform*
+terraform/terraform.tfstate*
+*.log*
+example/

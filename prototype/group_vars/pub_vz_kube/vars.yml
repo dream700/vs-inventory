@@ -1,0 +1,113 @@
+---
+
+k8s_raw_repo_baseurl: https://cdn.dl.k8s.io
+
+# Cluster wide subnet for kube services(Cluster-ip)
+kube_cluster_subnet: 10.0.0.0/25
+#Cluster wide subnet for pods
+kube_pod_subnet: 10.0.4.0/22
+#kube_pod_subnet_additional:
+#  - 10.0.8.0/22
+
+# Pod subnet sidr per node
+kube_node_cidr: 26
+# Kubernetes apiserver endpoint
+kube_api_endpoint: kube-0 # use local dns name
+kube_api_endpoint_type: DNS
+kube_api_endpoint_port: 6443
+# Cluster name
+kube_cluster_name: kube-1
+# DNS address to be used in pods
+kube_pod_dns_addr: 169.254.25.10
+# Cluster-ip addres of coredns
+kube_core_dns_svc_ip: 10.0.0.10
+kube_core_dns_floating_ip:
+  - 10.0.9.0
+  - 10.0.9.1
+#Max pods per node
+kube_max_pods_per_node: 64
+docker_restart_enabled: false
+
+kubectl_drain_host: 146.185.210.237
+
+calico_additional_ippools:
+  - name: floating
+    block: 31
+    cidr: "{{ kube_core_dns_floating_ip[0] }}/31"
+    selector: 'staticip == "true"'
+
+#Calico
+calico_nat_outgoing: true
+calico_ipip: Never
+calico_as: 65437
+calico_mesh: true
+calico_peer_as: 65432
+calico_ip_autodetection_method: "interface=ens*"
+calico_peer_interface: "ens4"
+calico_use_default_peer_addr: true
+calico_cni_haproxy_endpoint: true
+calico_chain_insert_mode: "append"
+calico_allow_ip_forwarding: true
+
+kube_calico_version: "3.26.3"
+calico_bgp_listen_port: 178
+
+kube_ip_rules:
+  - prefix: "from"
+    selector: "all"
+    predicate: "lookup"
+    lookup_table: "120"
+  - prefix: "from"
+    selector: "all fwmark 0x10000/0x10000"
+    predicate: "lookup"
+    lookup_table: "main"
+  - prefix: "from"
+    selector: "all fwmark 0/0x10000"
+    predicate: "lookup"
+    lookup_table: "main"
+  - prefix: "from"
+    selector: "all fwmark 0/0x40000"
+    predicate: "lookup"
+    lookup_table: "main"
+  - prefix: "from"
+    selector: "all fwmark 0x40000/0x40000"
+    predicate: "lookup"
+    lookup_table: "main"
+  - prefix: "from"
+    selector: "all fwmark 0x4000/0x4000"
+    predicate: "lookup"
+    lookup_table: "main"
+  - prefix: "from"
+    selector: "all fwmark 0/0xf0000"
+    predicate: "lookup"
+    lookup_table: "main"
+  - prefix: "from"
+    selector: "all fwmark 0/0xe0000"
+    predicate: "lookup"
+    lookup_table: "main"
+  - prefix: "from"
+    selector: "all fwmark 0/0xf0000"
+    predicate: "lookup"
+    lookup_table: "main"
+  - prefix: "from"
+    selector: "all fwmark 0x8000/0x8000"
+    predicate: "lookup"
+    lookup_table: "main"
+
+kube_ip_rule_interface: "ens4"
+kube_proxy_mode: iptables
+
+docker_repo_hostname: registry-1.docker.io
+
+#Images
+#kube_calico_image_cni: "registry.infra.devmail.ru/calico/cni"
+#kube_calico_image_flexvol: "registry.infra.devmail.ru/calico/pod2daemon-flexvol"
+#kube_calico_image_node: "registry.infra.devmail.ru/calico/node"
+#kube_calico_kube_controllers: "registry.infra.devmail.ru/calico/kube-controllers"
+#kube_core_dns_image: "registry.infra.devmail.ru/coredns/coredns"
+#kubernetesui_dashboard_image: "registry.infra.devmail.ru/kubernetesui/dashboard"
+#kubernetesui_metrics_scraper_image: "registry.infra.devmail.ru/kubernetesui/metrics-scraper"
+#kube_state_metrics_image: "registry.infra.devmail.ru/quay.io/coreos/kube-state-metrics"
+# kube_pause_image: "registry.infra.devmail.ru/k8s/pause"
+kube_pause_image: "k8s.gcr.io/pause"
+kube_pause_version: 3.7
