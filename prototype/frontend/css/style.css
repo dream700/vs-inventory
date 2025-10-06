@@ -74,6 +74,7 @@ main {
     flex: 1;
     overflow-y: auto;
     padding-right: 0.5rem;
+    min-height: 0; /* Позволяет flexbox правильно рассчитать высоту */
 }
 
 .import-section {
@@ -128,6 +129,7 @@ main {
     flex: 1;
     overflow-y: auto;
     padding-right: 0.5rem;
+    min-height: 0; /* Позволяет flexbox правильно рассчитать высоту */
 }
 
 /* Tree structure */
@@ -381,6 +383,9 @@ footer {
     font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
     font-size: 13px;
     overflow-x: auto;
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 4px;
 }
 
 .hosts-list, .children-list {
@@ -439,38 +444,52 @@ footer {
     font-size: 12px;
     margin-left: 0;
     border-left: 2px solid #e9ecef;
-    max-height: 300px;
+    max-height: 400px;
     overflow-y: auto;
     padding-right: 8px;
+    background-color: #fafbfc;
+    border-radius: 6px;
+    padding: 8px;
+    margin: 4px 0;
+}
+
+/* Улучшенные стили для прокрутки */
+.var-tree-content {
+    max-height: 350px;
+    overflow-y: auto;
+    padding: 4px;
+    margin-top: 4px;
 }
 
 .var-tree-toggle {
     cursor: pointer;
-    padding: 6px 10px;
-    background-color: #f8f9fa;
-    border: 1px solid #e9ecef;
-    border-radius: 4px;
+    padding: 8px 12px;
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
     margin-bottom: 6px;
     user-select: none;
     transition: all 0.2s ease;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
 }
 
 .var-tree-toggle:hover {
-    background-color: #e9ecef;
-    border-color: #dee2e6;
+    background-color: #f8f9fa;
+    border-color: #3498db;
     transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
 }
 
 .var-tree-icon {
     display: inline-block;
     width: 12px;
-    color: #6c757d;
+    color: #3498db;
     transition: transform 0.2s ease;
     font-weight: bold;
+    font-size: 10px;
 }
 
 .var-tree.expanded .var-tree-icon {
@@ -478,21 +497,25 @@ footer {
 }
 
 .var-tree-type {
-    color: #495057;
+    color: #2c3e50;
     font-weight: bold;
     font-size: 11px;
-    background-color: #e9ecef;
-    padding: 2px 6px;
-    border-radius: 3px;
+    background: linear-gradient(135deg, #3498db, #2980b9);
+    color: white;
+    padding: 3px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .var-tree-content {
-    margin-left: 16px;
+    margin-left: 20px;
     display: none;
-    background-color: #fafbfc;
+    background-color: #ffffff;
     border-radius: 4px;
-    padding: 4px;
-    border: 1px solid #f1f3f4;
+    padding: 8px;
+    border: 1px solid #e9ecef;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
 }
 
 .var-tree.expanded .var-tree-content {
@@ -500,29 +523,52 @@ footer {
 }
 
 .var-tree-item {
-    padding: 3px 0;
+    padding: 4px 0;
     margin-left: 8px;
-    border-left: 1px dashed #dee2e6;
-    padding-left: 8px;
-    transition: background-color 0.2s;
+    border-left: 2px solid #3498db;
+    padding-left: 12px;
+    transition: all 0.2s;
+    position: relative;
 }
 
 .var-tree-item:hover {
     background-color: #f8f9fa;
-    border-radius: 2px;
+    border-radius: 4px;
+    transform: translateX(2px);
+}
+
+.var-tree-item:before {
+    content: '';
+    position: absolute;
+    left: -2px;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    background-color: #3498db;
+    border-radius: 50%;
+    transform: translateY(-50%);
 }
 
 .var-tree-key {
-    color: #007bff;
+    color: #2c3e50;
     font-weight: bold;
-    margin-right: 6px;
+    margin-right: 8px;
     font-size: 11px;
+    background-color: #ecf0f1;
+    padding: 2px 6px;
+    border-radius: 3px;
+    display: inline-block;
 }
 
 .var-tree-value {
-    color: #28a745;
+    color: #27ae60;
     word-break: break-word;
     font-size: 11px;
+    line-height: 1.4;
+    padding: 2px 4px;
+    border-radius: 2px;
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
 }
 
 /* Custom scrollbar styles */
@@ -579,6 +625,181 @@ button:focus, input:focus {
     opacity: 0.5;
 }
 
+/* Edit buttons */
+.edit-btn, .edit-btn-small {
+    background: none;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-left: 8px;
+    transition: all 0.2s;
+}
+
+.edit-btn:hover, .edit-btn-small:hover {
+    background-color: #f8f9fa;
+    border-color: #3498db;
+    transform: translateY(-1px);
+}
+
+.edit-btn-small {
+    padding: 2px 6px;
+    font-size: 10px;
+}
+
+/* Modal styles */
+.edit-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.edit-modal-content {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    max-width: 800px;
+    max-height: 80vh;
+    width: 90%;
+    display: flex;
+    flex-direction: column;
+}
+
+.edit-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #dee2e6;
+    background-color: #f8f9fa;
+    border-radius: 8px 8px 0 0;
+}
+
+.edit-modal-header h3 {
+    margin: 0;
+    color: #2c3e50;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #6c757d;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s;
+}
+
+.close-btn:hover {
+    background-color: #e9ecef;
+    color: #495057;
+}
+
+.edit-modal-body {
+    padding: 1.5rem;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.edit-modal-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid #dee2e6;
+    background-color: #f8f9fa;
+    border-radius: 0 0 8px 8px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+.edit-tree {
+    max-height: 400px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    padding: 1rem;
+    background-color: #fafbfc;
+}
+
+/* Form styles */
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+
+.form-control:focus {
+    border-color: #3498db;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.btn {
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-primary {
+    background-color: #3498db;
+    color: white;
+    border-color: #3498db;
+}
+
+.btn-primary:hover {
+    background-color: #2980b9;
+    border-color: #2980b9;
+}
+
+.btn-secondary {
+    background-color: #6c757d;
+    color: white;
+    border-color: #6c757d;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+    border-color: #545b62;
+}
+
+/* Editable values */
+.var-tree-value[contenteditable="true"] {
+    padding: 2px 4px;
+    border-radius: 2px;
+    transition: background-color 0.2s;
+}
+
+.var-tree-value[contenteditable="true"]:hover {
+    background-color: #f8f9fa;
+}
+
+.var-tree-value[contenteditable="true"]:focus {
+    outline: 2px solid #3498db;
+    outline-offset: 1px;
+    background-color: white;
+}
+
 .var-tree-value.string {
     color: #dc3545;
 }
@@ -594,4 +815,135 @@ button:focus, input:focus {
 .var-tree-value.null {
     color: #6c757d;
     font-style: italic;
+}
+
+/* Стили для компактного отображения массивов и объектов */
+.var-tree-value.array, .var-tree-value.object {
+    color: #6f42c1;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 3px;
+    background-color: #f8f9fa;
+    border: 1px solid #e9ecef;
+}
+
+.var-tree-value.array:hover, .var-tree-value.object:hover {
+    background-color: #e9ecef;
+    border-color: #3498db;
+}
+
+/* Drag and Drop Zone Styles */
+.drop-zone {
+    border: 2px dashed #bdc3c7;
+    border-radius: 8px;
+    padding: 2rem;
+    margin: 1rem 0;
+    text-align: center;
+    background-color: #f8f9fa;
+    transition: all 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.drop-zone:hover {
+    border-color: #3498db;
+    background-color: #ebf3fd;
+}
+
+.drop-zone.drag-over {
+    border-color: #27ae60;
+    background-color: #d5f4e6;
+    transform: scale(1.02);
+}
+
+.drop-zone-content {
+    pointer-events: none;
+}
+
+.drop-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+}
+
+.drop-zone h3 {
+    margin: 0 0 0.5rem 0;
+    color: #2c3e50;
+    font-size: 1.2rem;
+}
+
+.drop-zone p {
+    margin: 0 0 1rem 0;
+    color: #7f8c8d;
+}
+
+.drop-zone-hint {
+    font-size: 0.85rem;
+    color: #95a5a6;
+    max-width: 300px;
+    margin: 0 auto;
+    line-height: 1.4;
+}
+
+/* Progress indicator for folder import */
+.drop-zone-progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 4px;
+    background-color: #3498db;
+    width: 0;
+    transition: width 0.3s ease;
+}
+
+.drop-zone.processing {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.drop-zone.processing .drop-icon {
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.7; }
+    50% { opacity: 0.3; }
+    100% { opacity: 0.7; }
+}
+
+/* Folder import button */
+#folder-btn {
+    background-color: #27ae60;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: background-color 0.2s;
+}
+
+#folder-btn:hover {
+    background-color: #229954;
+}
+
+/* Error state for drop zone */
+.drop-zone.error {
+    border-color: #e74c3c;
+    background-color: #fadbd8;
+}
+
+.drop-zone.error .drop-icon {
+    color: #e74c3c;
+}
+
+/* Success state for drop zone */
+.drop-zone.success {
+    border-color: #27ae60;
+    background-color: #d5f4e6;
+}
+
+.drop-zone.success .drop-icon {
+    color: #27ae60;
 }

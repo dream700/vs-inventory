@@ -66,11 +66,20 @@ func loadGroupVariables(group *models.Group, basePath string) {
 	
 	// Load variables for hosts
 	for hostName, host := range group.Hosts {
-		if hostVars, err := loadHostVars(basePath, hostName); err == nil {
-			// Merge with existing vars
-			if host.Vars == nil {
-				host.Vars = make(map[string]interface{})
+		// Initialize host vars if nil
+		if host.Vars == nil {
+			host.Vars = make(map[string]interface{})
+		}
+		
+		// Inherit group vars
+		for k, v := range group.Vars {
+			if _, exists := host.Vars[k]; !exists {
+				host.Vars[k] = v
 			}
+		}
+		
+		// Load host-specific vars (override group vars)
+		if hostVars, err := loadHostVars(basePath, hostName); err == nil {
 			for k, v := range hostVars {
 				host.Vars[k] = v
 			}

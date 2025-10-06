@@ -19,10 +19,26 @@
                     <h2>Inventory Structure</h2>
                     <div class="import-section">
                         <input type="file" id="inventory-file" style="display: none;">
-                        <button id="import-btn">Import Inventory</button>
-                        <button id="load-example-btn">Load Example</button>
+                        <input type="file" id="project-upload" webkitdirectory directory multiple style="display: none;">
+                        <input type="file" id="folder-upload" webkitdirectory directory multiple style="display: none;">
+                        <button id="import-btn">Import</button>
+                        <button id="folder-btn">Import Folder</button>
+                        <button id="export-btn" disabled>Export</button>
                     </div>
                 </div>
+                
+                <!-- Drag and Drop Zone -->
+                <div id="drop-zone" class="drop-zone">
+                    <div class="drop-zone-content">
+                        <div class="drop-icon">📁</div>
+                        <h3>Drop Ansible Project Folder Here</h3>
+                        <p>or click to browse</p>
+                        <div class="drop-zone-hint">
+                            Supports complete Ansible projects with ansible.cfg, inventory, group_vars, host_vars, and roles
+                        </div>
+                    </div>
+                </div>
+                
                 <div id="inventory-tree">
                     <p>Loading inventory structure...</p>
                 </div>

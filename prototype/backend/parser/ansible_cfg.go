@@ -41,6 +41,14 @@ func ParseAnsibleConfig(data []byte) (*AnsibleConfig, error) {
 				key := strings.TrimSpace(parts[0])
 				value := strings.TrimSpace(parts[1])
 				
+				// Remove inline comments
+				if strings.Contains(value, "#") {
+					value = strings.TrimSpace(strings.Split(value, "#")[0])
+				}
+				if strings.Contains(value, ";") {
+					value = strings.TrimSpace(strings.Split(value, ";")[0])
+				}
+				
 				switch key {
 				case "inventory":
 					config.InventoryPath = value

@@ -1,8 +1,0 @@
-all:
-  children:
-    test_group:
-      hosts:
-        test_host:
-          ansible_host: REDACTEDn45
-      vars:
-        test_var: test_value

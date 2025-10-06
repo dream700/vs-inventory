@@ -1,4 +1,5 @@
 .git
+.roo
 .idea/
 .vscode/settings.json
 .vscode/*.log
@@ -9,3 +10,4 @@ terraform/.terraform*
 terraform/terraform.tfstate*
 *.log*
 example/
+prototype/data
