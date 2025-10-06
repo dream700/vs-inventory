@@ -56,8 +56,21 @@ func processAnsibleConfig(configData []byte, basePath string) *ProjectImportResu
 				result.InventoryPath = inventoryPath
 				
 				// Сохраняем inventory в директорию data
-				if err := os.MkdirAll("../../data", 0755); err == nil {
-					ioutil.WriteFile("../../data/inventory.yml", inventoryData, 0644)
+				// Получаем путь к директории backend/api
+				currentDir, err := os.Getwd()
+				if err == nil {
+					// Определяем путь к папке data относительно текущей директории
+					dataDir := filepath.Join(currentDir, "..", "..", "data")
+					log.Printf("Создание папки data в: %s", dataDir)
+					if err := os.MkdirAll(dataDir, 0755); err == nil {
+						inventoryPath := filepath.Join(dataDir, "inventory.yml")
+						log.Printf("Сохранение inventory в: %s", inventoryPath)
+						ioutil.WriteFile(inventoryPath, inventoryData, 0644)
+					} else {
+						log.Printf("Ошибка создания папки data: %v", err)
+					}
+				} else {
+					log.Printf("Ошибка получения текущей директории: %v", err)
 				}
 			} else {
 				log.Printf("Failed to parse inventory from %s: %v", inventoryPath, err)
@@ -72,10 +85,18 @@ func processAnsibleConfig(configData []byte, basePath string) *ProjectImportResu
 
 // saveInventoryToDataDir сохраняет inventory в директорию data
 func saveInventoryToDataDir(inventoryData []byte) error {
-	if err := os.MkdirAll("../../data", 0755); err != nil {
+	// Получаем путь к директории backend/api
+	currentDir, err := os.Getwd()
+	if err != nil {
 		return err
 	}
-	return ioutil.WriteFile("../../data/inventory.yml", inventoryData, 0644)
+	
+	// Определяем путь к папке data относительно текущей директории
+	dataDir := filepath.Join(currentDir, "..", "..", "data")
+	if err := os.MkdirAll(dataDir, 0755); err != nil {
+		return err
+	}
+	return ioutil.WriteFile(filepath.Join(dataDir, "inventory.yml"), inventoryData, 0644)
 }
 
 // findAnsibleCfg ищет ansible.cfg в указанной директории

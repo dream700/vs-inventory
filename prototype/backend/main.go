@@ -9,7 +9,7 @@ import (
 func main() {
 	// Serve static files from the frontend directory
 	// This must be registered before API handlers to avoid conflicts
-	fs := http.FileServer(http.Dir("../frontend/"))
+	fs := http.FileServer(http.Dir("./frontend/"))
 	http.Handle("/", fs)
 
 	// Register the inventory handlers

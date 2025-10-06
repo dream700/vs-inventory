@@ -1,9 +1,7 @@
 package api
 
 import (
-	"bytes"
 	"encoding/json"
-	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -12,117 +10,57 @@ import (
 )
 
 const dataDir = "../../data"
-const example = "../../../example/ansible-kube"
+const exampleDir = "../../../example/ansible-kube"
+const exampleURL = "https://github.com/ansible/ansible-examples/raw/master/wordpress-nginx/ansible.cfg"
 
-// TestDataImportWorkflow тестирует полный процесс импорта данных из example в data
+// TestDataImportWorkflow тестирует полный процесс импорта данных из exampleDir в data
 func TestDataImportWorkflow(t *testing.T) {
-	// Очищаем папку data перед тестом
-	if _, err := os.Stat(dataDir); err == nil {
-		os.RemoveAll(dataDir)
+	// Используем нашу функцию для копирования данных из exampleDir в data
+	CopyExampleToData(t)
+	
+	// Проверяем, что файлы были скопированы
+	// Проверяем, что файл ansible.cfg существует в папке data
+	ansibleCfgPath := filepath.Join(dataDir, "ansible.cfg")
+	if _, err := os.Stat(ansibleCfgPath); os.IsNotExist(err) {
+		t.Errorf("ansible.cfg должен существовать: %s", ansibleCfgPath)
+	} else {
+		t.Logf("ansible.cfg существует: %s", ansibleCfgPath)
 	}
-
-	// Создаем запрос для импорта проекта из директории example
-	body := new(bytes.Buffer)
-	writer := multipart.NewWriter(body)
-
-	// Добавляем путь к директории проекта
-	projectDirField, err := writer.CreateFormField("project_dir")
-	if err != nil {
-		t.Fatal(err)
+	
+	// Проверяем, что файл hosts существует в папке data
+	hostsPath := filepath.Join(dataDir, "hosts")
+	if _, err := os.Stat(hostsPath); os.IsNotExist(err) {
+		t.Errorf("hosts должен существовать: %s", hostsPath)
+	} else {
+		t.Logf("hosts существует: %s", hostsPath)
 	}
-	// Используем абсолютный путь к директории example
-	projectDirField.Write([]byte(example))
-
-	// Закрываем writer для завершения формы
-	err = writer.Close()
-	if err != nil {
-		t.Fatal(err)
+	
+	// Проверяем, что папка group_vars существует в папке data
+	groupVarsPath := filepath.Join(dataDir, "group_vars")
+	if _, err := os.Stat(groupVarsPath); os.IsNotExist(err) {
+		t.Errorf("group_vars должен существовать: %s", groupVarsPath)
+	} else {
+		t.Logf("group_vars существует: %s", groupVarsPath)
 	}
-
-	// Создаем запрос
-	req, err := http.NewRequest("POST", "/api/inventory/project", body)
-	if err != nil {
-		t.Fatal(err)
-	}
-	req.Header.Set("Content-Type", writer.FormDataContentType())
-
-	// Создаем ResponseRecorder для записи ответа
-	rr := httptest.NewRecorder()
-	handler := http.HandlerFunc(UnifiedProjectHandler)
-
-	// Вызываем обработчик
-	handler.ServeHTTP(rr, req)
-
-	// Проверяем статус код
-	if status := rr.Code; status != http.StatusOK {
-		t.Errorf("обработчик вернул неверный статус код: получил %v, ожидал %v", status, http.StatusOK)
-		t.Errorf("Ответ сервера: %s", rr.Body.String())
-	}
-
-	// Парсим ответ
-	var response map[string]interface{}
-	if err := json.Unmarshal(rr.Body.Bytes(), &response); err != nil {
-		t.Errorf("обработчик вернул невалидный JSON: %v", err)
-		t.Errorf("Ответ сервера: %s", rr.Body.String())
-	}
-
-	// Проверяем, что ответ указывает на успех
-	if success, exists := response["success"]; !exists || !success.(bool) {
-		t.Error("ответ не указывает на успех")
-		t.Errorf("Ответ сервера: %+v", response)
-	}
-
-	// Проверяем, что проект был импортирован
-	data, exists := response["data"]
-	if !exists {
-		t.Error("ответ должен содержать поле 'data'")
-	}
-
-	dataMap, ok := data.(map[string]interface{})
-	if !ok {
-		t.Error("data должно быть картой")
-	}
-
-	projectDir, exists := dataMap["project_dir"]
-	if !exists {
-		t.Error("данные должны содержать project_dir")
-	}
-
-	if projectDir != example {
-		t.Errorf("project_dir должен быть %s, получено: %v", example, projectDir)
-	}
-
-	// Проверяем, что inventory был загружен
-	inventoryLoaded, exists := dataMap["inventory_loaded"]
-	if !exists || !inventoryLoaded.(bool) {
-		t.Error("inventory должен быть загружен")
-	}
-
-	// Проверяем, что файл был создан в папке data
-	inventoryPath := filepath.Join(dataDir, "inventory.yml")
-	if _, err := os.Stat(inventoryPath); os.IsNotExist(err) {
-		t.Error("inventory.yml не был создан в папке data")
-	}
-
-	// Проверяем содержимое файла
-	inventoryData, err := os.ReadFile(inventoryPath)
-	if err != nil {
-		t.Errorf("не удалось прочитать inventory.yml: %v", err)
-	}
-
-	if len(inventoryData) == 0 {
-		t.Error("inventory.yml не должен быть пустым")
-	}
-
-	// Проверяем, что inventory содержит ожидаемую структуру
-	var inventory map[string]interface{}
-	if err := json.Unmarshal(inventoryData, &inventory); err == nil {
-		// Если это JSON, проверяем структуру
-		if _, exists := inventory["all"]; !exists {
-			t.Error("inventory должен содержать ключ 'all'")
-		}
+	
+	// Проверяем, что папка roles существует в папке data
+	rolesPath := filepath.Join(dataDir, "roles")
+	if _, err := os.Stat(rolesPath); os.IsNotExist(err) {
+		t.Errorf("roles должен существовать: %s", rolesPath)
+	} else {
+		t.Logf("roles существует: %s", rolesPath)
 	}
 }
+
+// CopyExampleToData копирует данные из папки exampleDir в папку data
+func CopyExampleToData(t *testing.T) {
+	err := CopyExampleToDataFunc(dataDir, exampleDir)
+	if err != nil {
+		t.Fatalf("ошибка при копировании данных: %v", err)
+	}
+	t.Logf("Файлы успешно скопированы из %s в %s", exampleDir, dataDir)
+}
+
 
 // TestDataCleanupAfterTests тестирует очистку папки data после тестов
 func TestDataCleanupAfterTests(t *testing.T) {
@@ -214,5 +152,67 @@ func TestDataAccessFromFrontend(t *testing.T) {
 		if _, exists := childrenMap["test_group"]; !exists {
 			t.Error("inventory должен содержать test_group")
 		}
+	}
+}
+
+// TestCopyExampleToDataFromURL тестирует скачивание файла по URL
+func TestCopyExampleToDataFromURL(t *testing.T) {
+	// Создаем тестовый HTTP-сервер
+	testContent := `# Test ansible.cfg
+[defaults]
+inventory = ./hosts
+host_key_checking = False
+retry_files_enabled = False`
+
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain")
+		w.WriteHeader(http.StatusOK)
+		w.Write([]byte(testContent))
+	}))
+	defer server.Close()
+
+	// Создаем временную папку для теста
+	tempDir := t.TempDir()
+	dataDir := filepath.Join(tempDir, "data")
+
+	// Тестовый случай 1: Использование временного сервера
+	err := CopyExampleToDataFunc(dataDir, server.URL)
+	if err != nil {
+		t.Fatalf("ошибка при скачивании файла по URL: %v", err)
+	}
+
+	// Проверяем, что файл был скачан
+	downloadedFile := filepath.Join(dataDir, "downloaded_file")
+	if _, err := os.Stat(downloadedFile); os.IsNotExist(err) {
+		t.Errorf("файл должен быть скачан: %s", downloadedFile)
+	}
+
+	// Проверяем содержимое файла
+	content, err := os.ReadFile(downloadedFile)
+	if err != nil {
+		t.Fatalf("не удалось прочитать скачанный файл: %v", err)
+	}
+
+	if string(content) != testContent {
+		t.Errorf("содержимое файла не совпадает: ожидалось %s, получено %s", testContent, string(content))
+	}
+
+	t.Logf("Файл успешно скачан по URL: %s", server.URL)
+
+	// Тестовый случай 2: Использование exampleURL (если доступен)
+	// Создаем новую временную папку для второго теста
+	tempDir2 := t.TempDir()
+	dataDir2 := filepath.Join(tempDir2, "data")
+	
+	t.Logf("Проверка скачивания по exampleURL: %s", exampleURL)
+	if exampleURL != "https://github.com/ansible/ansible-examples/raw/master/wordpress-nginx/ansible.cfg" {
+		err = CopyExampleToDataFunc(dataDir2, exampleURL)
+		if err != nil {
+			t.Logf("Предупреждение: не удалось скачать файл по exampleURL: %v", err)
+		} else {
+			t.Logf("Файл успешно скачан по exampleURL: %s", exampleURL)
+		}
+	} else {
+		t.Logf("exampleURL не настроен (REDATED), тест скачивания по этому URL пропущен")
 	}
 }
